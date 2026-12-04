@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kamgar & Work Provider Portal</title>
+  <title>ShramikSetu — Work Provider & Kamgar Portal</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background: #f4f6f9; color: #222; }
@@ -37,8 +37,31 @@
       display: flex; justify-content: space-between; align-items: center;
       background: #eff6ff; padding: 15px; border-radius: 8px; border: 1px solid #bfdbfe;
     }
-    .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin: 10px 0; }
-    .checkbox-group label { background: #f8fafc; padding: 8px; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 10px 0; }
+    .checkbox-group label { background: #fff; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .work-list-toggle-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; color: #fff; padding: 14px 16px; border: none;
+      border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
+      margin: 10px 0; transition: 0.2s;
+    }
+    .work-list-toggle-btn:hover { background: #334155; }
+    .work-drawer {
+      display: none; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 12px; background: #f8fafc; margin-bottom: 14px;
+      max-height: 420px; overflow-y: auto;
+    }
+    .work-drawer.open { display: block; }
+    .cat-block { margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .cat-title {
+      font-weight: bold; color: #1d4ed8; background: #dbeafe;
+      padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 14px;
+    }
+    .selected-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .chip {
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
+      padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    }
     .modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000;
@@ -61,91 +84,95 @@
   </div>
 
   <div class="container">
-    <!-- EMPLOYER PORTAL PLACEHOLDER (Part 2 & 3 mein bhara jayega) -->
-    <div id="employer-portal" class="portal-section active"></div>
-
-    <!-- KAMGAR PORTAL PLACEHOLDER (Part 2 & 4 mein bhara jayega) -->
-    <div id="kamgar-portal" class="portal-section"></div>
-  </div>
-
-  <!-- SHARED UPI MODAL -->
-  <div id="upiModal" class="modal">
-    <div class="modal-content">
-      <h3>Add Money to Wallet via UPI</h3>
-      <label>Enter Amount (₹)</label>
-      <input type="number" id="upiAmount" value="100" min="1" />
-      <label>Enter UPI ID</label>
-      <input type="text" id="upiId" value="employer@upi" />
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button class="btn btn-danger" onclick="closeUpiModal()">Cancel</button>
-        <button class="btn btn-success" onclick="processUpiPayment()">Pay via UPI</button>
-      </div>
-    </div>
-  </div>
-  <!-- ==================== PART 2: KYC & PORTAL UI STRUCTURE ==================== -->
-  <script>
-    // Employer Portal ka HTML inject kar rahe hain
-    document.getElementById('employer-portal').innerHTML = `
+    <!-- EMPLOYER PORTAL -->
+    <div id="employer-portal" class="portal-section active">
       <h1>Work Provider Portal</h1>
-      
-      <!-- Employer KYC Section -->
       <div class="card" id="emp-kyc-card">
         <h2>Work Provider Registration & KYC</h2>
         <p class="muted">Complete all 3 verification steps to activate your account and ₹0 Digital Wallet.</p>
-
         <div class="step-box">
           <h3>Step 1 of 3: Mobile OTP Verification</h3>
           <input type="text" id="emp-name" placeholder="Full Name / Business Name" />
           <input type="text" id="emp-mobile" placeholder="Mobile Number (10 digits)" maxlength="10" />
-          <button class="btn" onclick="sendOtp('emp')">Send OTP</button>
+          <button type="button" class="btn" onclick="sendOtp('emp')">Send OTP</button>
           <div id="emp-otp-box" style="display:none; margin-top:10px;">
             <input type="text" id="emp-otp-input" placeholder="Enter OTP (Demo OTP: 1234)" maxlength="4" />
-            <button class="btn btn-success" onclick="verifyOtp('emp')">Verify OTP</button>
+            <button type="button" class="btn btn-success" onclick="verifyOtp('emp')">Verify OTP</button>
           </div>
           <p id="emp-step1-status" class="muted"></p>
         </div>
-
         <div class="step-box">
           <h3>Step 2 of 3: Aadhaar Card Upload</h3>
           <p class="muted">Upload Clear Photo / Copy of Aadhaar Card</p>
           <input type="file" id="emp-aadhaar" accept="image/*,.pdf" />
-          <button class="btn" onclick="confirmAadhaar('emp')">Confirm Aadhaar Upload</button>
+          <button type="button" class="btn" onclick="confirmAadhaar('emp')">Confirm Aadhaar Upload</button>
           <p id="emp-step2-status" class="muted"></p>
         </div>
-
         <div class="step-box">
           <h3>Step 3 of 3: Live Selfie Verification</h3>
           <p class="muted">Capture a live selfie using your device camera.</p>
-          <button class="btn" onclick="startCamera('emp')">Start Camera</button>
-          <button class="btn btn-success" onclick="captureSelfie('emp')">Capture Live Selfie</button>
+          <button type="button" class="btn" onclick="startCamera('emp')">Start Camera</button>
+          <button type="button" class="btn btn-success" onclick="captureSelfie('emp')">Capture Live Selfie</button>
           <video id="emp-video" autoplay playsinline style="display:none;"></video>
           <canvas id="emp-canvas" style="display:none;"></canvas>
           <p id="emp-step3-status" class="muted"></p>
         </div>
-
-        <button class="btn btn-success" id="emp-activate-btn" disabled onclick="activateAccount('emp')">
+        <button type="button" class="btn btn-success" id="emp-activate-btn" disabled onclick="activateAccount('emp')">
           Create Account & Activate Wallet
         </button>
       </div>
 
-      <!-- Employer Active Dashboard (KYC ke baad dikhega) -->
       <div id="emp-dashboard" style="display:none;">
         <div class="card wallet-bar">
           <div>
             <strong>Work Provider Wallet (<span id="emp-display-name"></span>)</strong>
             <h2 style="margin:5px 0 0;">₹ <span id="emp-wallet-bal">0</span></h2>
           </div>
-          <button class="btn btn-success" onclick="openUpiModal('emp')">+ Add Money via UPI</button>
+          <button type="button" class="btn btn-success" onclick="openUpiModal('emp')">+ Add Money via UPI</button>
         </div>
-        <div id="emp-work-area"></div>
+        <div class="card">
+          <h2>Create New Work Request</h2>
+          <label><strong>1. Select One or Multiple Tasks</strong></label>
+          <button type="button" class="work-list-toggle-btn" onclick="toggleWorkDrawer('emp-work-drawer', 'emp-drawer-arrow')">
+            <span>📋 Work List (काम की लिस्ट देखें / चुनें)</span>
+            <span id="emp-drawer-arrow">▼ खोलें</span>
+          </button>
+          <div id="emp-work-drawer" class="work-drawer"></div>
+          <div id="emp-selected-chips" class="selected-chips">
+            <span class="muted">कोई काम नहीं चुना गया है (ऊपर Work List आइकन दबाएं)</span>
+          </div>
+          <label><strong>2. Number of Kamgars (Workers)</strong></label>
+          <input type="number" id="emp-workers" value="1" min="1" oninput="calculateFee()" />
+          <label><strong>3. Number of Days</strong></label>
+          <input type="number" id="emp-days" value="1" min="1" oninput="calculateFee()" />
+          <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; margin:12px 0;">
+            <p style="margin:0;">Fee Rate: <strong>₹10 per task × per worker × per day</strong></p>
+            <p id="emp-fee-breakdown" class="muted" style="margin:5px 0;">0 task × 1 worker × 1 day × ₹10</p>
+            <h3 style="margin:5px 0;">Required Fee: ₹ <span id="emp-req-fee">0</span></h3>
+            <small class="muted">* Fee is deducted from your wallet immediately when a Kamgar accepts the request.</small>
+          </div>
+          <button type="button" class="btn" onclick="submitWorkRequest()">Submit Work Request</button>
+        </div>
+        <div class="card">
+          <h2>Active & Pending Work Requests</h2>
+          <div id="emp-active-requests"><p class="muted">No active or pending requests.</p></div>
+        </div>
+        <div class="card">
+          <h2>Completed Work History</h2>
+          <p class="muted">Contact numbers and communication tools are permanently disabled after completion.</p>
+          <div id="emp-completed-history"><p class="muted">No completed jobs yet.</p></div>
+        </div>
+        <div class="card">
+          <h2>Wallet Transactions</h2>
+          <div id="emp-txns-list"><p class="muted">No transactions yet.</p></div>
+        </div>
       </div>
-    `;
-
-    // Kamgar Portal ka HTML inject kar rahe hain
-    document.getElementById('kamgar-portal').innerHTML = `
+    </div>
+    <!-- KAMGAR PORTAL -->
+    <div id="kamgar-portal" class="portal-section">
       <h1>Kamgar Portal</h1>
 
-      <!-- Kamgar KYC Section -->
+      <!-- Kamgar KYC -->
       <div class="card" id="kam-kyc-card">
         <h2>Kamgar Registration & KYC</h2>
         <p class="muted">Complete all 3 verification steps to create your account and activate your ₹0 Digital Wallet.</p>
@@ -154,10 +181,10 @@
           <h3>Step 1 of 3: Mobile OTP Verification</h3>
           <input type="text" id="kam-name" placeholder="Full Name" />
           <input type="text" id="kam-mobile" placeholder="Mobile Number (10 digits)" maxlength="10" />
-          <button class="btn" onclick="sendOtp('kam')">Send OTP</button>
+          <button type="button" class="btn" onclick="sendOtp('kam')">Send OTP</button>
           <div id="kam-otp-box" style="display:none; margin-top:10px;">
             <input type="text" id="kam-otp-input" placeholder="Enter OTP (Demo OTP: 1234)" maxlength="4" />
-            <button class="btn btn-success" onclick="verifyOtp('kam')">Verify OTP</button>
+            <button type="button" class="btn btn-success" onclick="verifyOtp('kam')">Verify OTP</button>
           </div>
           <p id="kam-step1-status" class="muted"></p>
         </div>
@@ -166,158 +193,90 @@
           <h3>Step 2 of 3: Aadhaar Card Upload</h3>
           <p class="muted">Upload Clear Photo / Copy of Aadhaar Card</p>
           <input type="file" id="kam-aadhaar" accept="image/*,.pdf" />
-          <button class="btn" onclick="confirmAadhaar('kam')">Confirm Aadhaar Upload</button>
+          <button type="button" class="btn" onclick="confirmAadhaar('kam')">Confirm Aadhaar Upload</button>
           <p id="kam-step2-status" class="muted"></p>
         </div>
 
         <div class="step-box">
           <h3>Step 3 of 3: Live Selfie Verification</h3>
           <p class="muted">Capture a live selfie using your device camera.</p>
-          <button class="btn" onclick="startCamera('kam')">Start Camera</button>
-          <button class="btn btn-success" onclick="captureSelfie('kam')">Capture Live Selfie</button>
+          <button type="button" class="btn" onclick="startCamera('kam')">Start Camera</button>
+          <button type="button" class="btn btn-success" onclick="captureSelfie('kam')">Capture Live Selfie</button>
           <video id="kam-video" autoplay playsinline style="display:none;"></video>
           <canvas id="kam-canvas" style="display:none;"></canvas>
           <p id="kam-step3-status" class="muted"></p>
         </div>
 
-        <button class="btn btn-success" id="kam-activate-btn" disabled onclick="activateAccount('kam')">
+        <button type="button" class="btn btn-success" id="kam-activate-btn" disabled onclick="activateAccount('kam')">
           Create Account & Activate Wallet
         </button>
       </div>
 
-      <!-- Kamgar Active Dashboard (KYC ke baad dikhega) -->
+      <!-- Kamgar Dashboard -->
       <div id="kam-dashboard" style="display:none;">
         <div class="card wallet-bar">
           <div>
             <strong>Kamgar Wallet (<span id="kam-display-name"></span>)</strong>
             <h2 style="margin:5px 0 0;">₹ <span id="kam-wallet-bal">0</span></h2>
           </div>
-          <button class="btn btn-success" onclick="openUpiModal('kam')">+ Add Money via UPI</button>
+          <button type="button" class="btn btn-success" onclick="openUpiModal('kam')">+ Add Money via UPI</button>
         </div>
-        <div id="kam-work-area"></div>
+
+        <div class="card">
+          <h2>My Skills List</h2>
+          <p class="muted">Select your skills below. You will <strong>only</strong> receive incoming work requests matching these selected skills.</p>
+
+          <button type="button" class="work-list-toggle-btn" onclick="toggleWorkDrawer('kam-work-drawer', 'kam-drawer-arrow')">
+            <span>📋 Work List (अपने काम की लिस्ट देखें / चुनें)</span>
+            <span id="kam-drawer-arrow">▼ खोलें</span>
+          </button>
+
+          <div id="kam-work-drawer" class="work-drawer"></div>
+
+          <div id="kam-selected-chips" class="selected-chips">
+            <span class="muted">अभी कोई स्किल नहीं चुनी गई है (ऊपर Work List आइकन दबाएं)</span>
+          </div>
+
+          <button type="button" class="btn" onclick="saveKamgarSkills()">Save My Skills</button>
+          <p id="kam-skills-status" class="muted" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="card">
+          <h2>Active Accepted Job</h2>
+          <div id="kam-active-job"><p class="muted">No active accepted job right now.</p></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="margin:0;">Incoming Work Requests</h2>
+            <button type="button" class="btn" onclick="renderKamgarRequests()">Refresh Requests</button>
+          </div>
+          <div id="kam-incoming-requests"><p class="muted">Save your skills above to see matching work requests.</p></div>
+        </div>
+
+        <div class="card">
+          <h2>Wallet Transactions</h2>
+          <div id="kam-txns-list"><p class="muted">No transactions yet.</p></div>
+        </div>
       </div>
-    `;
+    </div>
+  </div>
 
-    // ==================== KYC & CAMERA LOGIC ====================
-    const kycState = {
-      emp: { otp: false, aadhaar: false, selfie: false, stream: null },
-      kam: { otp: false, aadhaar: false, selfie: false, stream: null }
-    };
-
-    function sendOtp(role) {
-      const name = document.getElementById(`${role}-name`).value.trim();
-      const mob = document.getElementById(`${role}-mobile`).value.trim();
-      if (!name || mob.length !== 10) {
-        alert("Kripya sahi naam aur 10-digit mobile number dalein.");
-        return;
-      }
-      document.getElementById(`${role}-otp-box`).style.display = 'block';
-      document.getElementById(`${role}-step1-status`).innerText = "OTP bheja gaya! (Demo OTP: 1234)";
-    }
-
-    function verifyOtp(role) {
-      const val = document.getElementById(`${role}-otp-input`).value.trim();
-      if (val === "1234") {
-        kycState[role].otp = true;
-        document.getElementById(`${role}-step1-status`).innerHTML = "<b style='color:green'>✓ Mobile OTP Verified</b>";
-        checkKycReady(role);
-      } else {
-        alert("Galat OTP! Kripya 1234 dalein.");
-      }
-    }
-
-    function confirmAadhaar(role) {
-      const file = document.getElementById(`${role}-aadhaar`).files[0];
-      if (!file) {
-        alert("Kripya Aadhaar card ki file select karein.");
-        return;
-      }
-      kycState[role].aadhaar = true;
-      document.getElementById(`${role}-step2-status`).innerHTML = `<b style='color:green'>✓ Aadhaar Uploaded (${file.name})</b>`;
-      checkKycReady(role);
-    }
-
-    async function startCamera(role) {
-      try {
-        const video = document.getElementById(`${role}-video`);
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        kycState[role].stream = stream;
-        video.srcObject = stream;
-        video.style.display = 'block';
-      } catch (err) {
-        alert("Camera access nahi mila (Browser permission check karein). Demo ke liye selfie auto-verify ki ja rahi hai.");
-        kycState[role].selfie = true;
-        document.getElementById(`${role}-step3-status`).innerHTML = "<b style='color:green'>✓ Selfie Verified (Fallback Mode)</b>";
-        checkKycReady(role);
-      }
-    }
-
-    function captureSelfie(role) {
-      const video = document.getElementById(`${role}-video`);
-      const canvas = document.getElementById(`${role}-canvas`);
-      if (!kycState[role].stream) {
-        alert("Pehle 'Start Camera' par click karein.");
-        return;
-      }
-      canvas.width = video.videoWidth || 300;
-      canvas.height = video.videoHeight || 225;
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      canvas.style.display = 'block';
-      video.style.display = 'none';
-      kycState[role].stream.getTracks().forEach(t => t.stop());
-      kycState[role].selfie = true;
-      document.getElementById(`${role}-step3-status`).innerHTML = "<b style='color:green'>✓ Live Selfie Captured</b>";
-      checkKycReady(role);
-    }
-
-    function checkKycReady(role) {
-      if (kycState[role].otp && kycState[role].aadhaar && kycState[role].selfie) {
-        document.getElementById(`${role}-activate-btn`).disabled = false;
-      }
-    }
-
-    function activateAccount(role) {
-      const name = document.getElementById(`${role}-name`).value.trim();
-      document.getElementById(`${role}-kyc-card`).style.display = 'none';
-      document.getElementById(`${role}-dashboard`).style.display = 'block';
-      document.getElementById(`${role}-display-name`).innerText = name;
-    }
-  </script>
-  <!-- ==================== PART 3: SHARED STATE, UPI & EMPLOYER DASHBOARD ==================== -->
+  <!-- UPI MODAL -->
+  <div id="upiModal" class="modal">
+    <div class="modal-content">
+      <h3>Add Money to Wallet via UPI</h3>
+      <label>Enter Amount (₹)</label>
+      <input type="number" id="upiAmount" value="100" min="1" />
+      <label>Enter UPI ID</label>
+      <input type="text" id="upiId" value="employer@upi" />
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-danger" onclick="closeUpiModal()">Cancel</button>
+        <button type="button" class="btn btn-success" onclick="processUpiPayment()">Pay via UPI</button>
+      </div>
+    </div>
+  </div>
   <script>
-    // Shared Application State (Dono portals ke beech data sync rakhne ke liye)
-      <!-- ==================== UPDATED PART 3: CATEGORIZED WORK LIST & EMPLOYER DASHBOARD ==================== -->
-  <style>
-    /* Work List Icon Button & Collapsible Drawer Styling */
-    .work-list-toggle-btn {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      background: #1e293b; color: #fff; padding: 14px 16px; border: none;
-      border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
-      margin: 10px 0; transition: 0.2s;
-    }
-    .work-list-toggle-btn:hover { background: #334155; }
-    .work-drawer {
-      display: none; border: 1px solid #cbd5e1; border-radius: 8px;
-      padding: 12px; background: #f8fafc; margin-bottom: 14px;
-      max-height: 420px; overflow-y: auto;
-    }
-    .work-drawer.open { display: block; }
-    .cat-block { margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-    .cat-title {
-      font-weight: bold; color: #1d4ed8; background: #dbeafe;
-      padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 14px;
-    }
-    .selected-chips {
-      display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px;
-    }
-    .chip {
-      background: #dcfce7; color: #166534; border: 1px solid #86efac;
-      padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 600;
-    }
-  </style>
-
-  <script>
-    // 1. Aapki poori Work List (6 Categories mein arranged)
     const WORK_CATEGORIES = [
       {
         category: "1. Construction & Technical (निर्माण और तकनीकी)",
@@ -386,24 +345,27 @@
         ]
       }
     ];
+    const kycState = {
+      emp: { otp: false, aadhaar: false, selfie: false, stream: null },
+      kam: { otp: false, aadhaar: false, selfie: false, stream: null }
+    };
 
-    // Toggle Function: Icon par touch karte hi Work List khulegi/band hogi
-    function toggleWorkDrawer(drawerId, arrowId) {
-      const drawer = document.getElementById(drawerId);
-      const arrow = document.getElementById(arrowId);
-      const isOpen = drawer.classList.toggle('open');
-      arrow.innerText = isOpen ? '▲ बंद करें' : '▼ खोलें';
-    }
+    const appState = {
+      emp: { wallet: 0, txns: [] },
+      kam: { wallet: 0, txns: [], skills: [] },
+      requests: [],
+      completedJobs: [],
+      activeUpiRole: null
+    };
 
-    // Helper: Categorized Checkbox HTML generator
-    function buildCategorizedCheckboxes(checkboxClass, onChangeFnName) {
+    function buildCategorizedHTML(checkboxClass, fnName) {
       return WORK_CATEGORIES.map(cat => `
         <div class="cat-block">
           <div class="cat-title">${cat.category}</div>
           <div class="checkbox-group">
             ${cat.tasks.map(task => `
               <label>
-                <input type="checkbox" class="${checkboxClass}" value="${task}" onchange="${onChangeFnName}()" />
+                <input type="checkbox" class="${checkboxClass}" value="${task}" onchange="${fnName}()" />
                 ${task}
               </label>
             `).join('')}
@@ -412,25 +374,108 @@
       `).join('');
     }
 
-    // Shared Application State
-    const appState = {
-      emp: { wallet: 0, txns: [], name: "", mobile: "" },
-      kam: { wallet: 0, txns: [], name: "", mobile: "", skills: [] },
-      requests: [],
-      completedJobs: [],
-      activeUpiRole: null
-    };
+    function initWorkLists() {
+      document.getElementById('emp-work-drawer').innerHTML = buildCategorizedHTML('emp-task-cb', 'onEmployerTaskChange');
+      document.getElementById('kam-work-drawer').innerHTML = buildCategorizedHTML('kam-skill-cb', 'onKamgarSkillChange');
+    }
+
+    initWorkLists();
+
+    function toggleWorkDrawer(drawerId, arrowId) {
+      const drawer = document.getElementById(drawerId);
+      const arrow = document.getElementById(arrowId);
+      const isOpen = drawer.classList.toggle('open');
+      arrow.innerText = isOpen ? '▲ बंद करें' : '▼ खोलें';
+    }
 
     function switchPortal(portal) {
       document.getElementById('employer-portal').classList.toggle('active', portal === 'employer');
       document.getElementById('kamgar-portal').classList.toggle('active', portal === 'kamgar');
       document.getElementById('tab-emp').classList.toggle('active', portal === 'employer');
       document.getElementById('tab-kam').classList.toggle('active', portal === 'kamgar');
-      if (portal === 'kamgar' && typeof renderKamgarRequests === 'function') {
-        renderKamgarRequests();
+      if (portal === 'kamgar') renderKamgarRequests();
+    }
+    // ==================== KYC FUNCTIONS ====================
+    function sendOtp(role) {
+      const name = document.getElementById(`${role}-name`).value.trim();
+      const mob = document.getElementById(`${role}-mobile`).value.trim();
+      if (!name || mob.length !== 10) {
+        alert("Kripya sahi naam aur 10-digit mobile number dalein.");
+        return;
+      }
+      document.getElementById(`${role}-otp-box`).style.display = 'block';
+      document.getElementById(`${role}-step1-status`).innerText = "OTP bheja gaya! (Demo OTP: 1234)";
+    }
+
+    function verifyOtp(role) {
+      const val = document.getElementById(`${role}-otp-input`).value.trim();
+      if (val === "1234") {
+        kycState[role].otp = true;
+        document.getElementById(`${role}-step1-status`).innerHTML = "<b style='color:green'>✓ Mobile OTP Verified</b>";
+        checkKycReady(role);
+      } else {
+        alert("Galat OTP! Kripya 1234 dalein.");
       }
     }
 
+    function confirmAadhaar(role) {
+      const file = document.getElementById(`${role}-aadhaar`).files[0];
+      if (!file) {
+        alert("Kripya Aadhaar card ki file select karein.");
+        return;
+      }
+      kycState[role].aadhaar = true;
+      document.getElementById(`${role}-step2-status`).innerHTML = `<b style='color:green'>✓ Aadhaar Uploaded (${file.name})</b>`;
+      checkKycReady(role);
+    }
+
+    async function startCamera(role) {
+      try {
+        const video = document.getElementById(`${role}-video`);
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        kycState[role].stream = stream;
+        video.srcObject = stream;
+        video.style.display = 'block';
+      } catch (err) {
+        alert("Camera access nahi mila. Demo ke liye selfie auto-verify ki ja rahi hai.");
+        kycState[role].selfie = true;
+        document.getElementById(`${role}-step3-status`).innerHTML = "<b style='color:green'>✓ Selfie Verified (Fallback Mode)</b>";
+        checkKycReady(role);
+      }
+    }
+
+    function captureSelfie(role) {
+      const video = document.getElementById(`${role}-video`);
+      const canvas = document.getElementById(`${role}-canvas`);
+      if (!kycState[role].stream) {
+        alert("Pehle 'Start Camera' par click karein.");
+        return;
+      }
+      canvas.width = video.videoWidth || 300;
+      canvas.height = video.videoHeight || 225;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.style.display = 'block';
+      video.style.display = 'none';
+      kycState[role].stream.getTracks().forEach(t => t.stop());
+      kycState[role].selfie = true;
+      document.getElementById(`${role}-step3-status`).innerHTML = "<b style='color:green'>✓ Live Selfie Captured</b>";
+      checkKycReady(role);
+    }
+
+    function checkKycReady(role) {
+      if (kycState[role].otp && kycState[role].aadhaar && kycState[role].selfie) {
+        document.getElementById(`${role}-activate-btn`).disabled = false;
+      }
+    }
+
+    function activateAccount(role) {
+      const name = document.getElementById(`${role}-name`).value.trim();
+      document.getElementById(`${role}-kyc-card`).style.display = 'none';
+      document.getElementById(`${role}-dashboard`).style.display = 'block';
+      document.getElementById(`${role}-display-name`).innerText = name;
+    }
+
+    // ==================== UPI WALLET FUNCTIONS ====================
     function openUpiModal(role) {
       appState.activeUpiRole = role;
       document.getElementById('upiId').value = role === 'emp' ? 'employer@upi' : 'kamgar@upi';
@@ -447,7 +492,7 @@
       const role = appState.activeUpiRole;
 
       if (!amt || amt <= 0 || !upi.includes('@')) {
-        alert("Kripya sahi Amount aur valid UPI ID (jaise name@upi) dalein.");
+        alert("Kripya sahi Amount aur valid UPI ID dalein.");
         return;
       }
 
@@ -461,19 +506,16 @@
 
       updateWalletUI(role);
       closeUpiModal();
-      alert(`₹${amt} safaltapoorvak wallet mein add ho gaye!`);
+      alert(`₹${amt} wallet mein add ho gaye!`);
     }
 
     function updateWalletUI(role) {
       document.getElementById(`${role}-wallet-bal`).innerText = appState[role].wallet;
       const txnContainer = document.getElementById(`${role}-txns-list`);
-      if (!txnContainer) return;
-
       if (appState[role].txns.length === 0) {
         txnContainer.innerHTML = `<p class="muted">No transactions yet.</p>`;
         return;
       }
-
       txnContainer.innerHTML = appState[role].txns.map(t => `
         <div style="border-bottom:1px solid #eee; padding:8px 0; display:flex; justify-content:space-between;">
           <span>${t.desc} <small class="muted">(${t.time})</small></span>
@@ -483,111 +525,107 @@
         </div>
       `).join('');
     }
+    // ==================== EMPLOYER FUNCTIONS ====================
+    function onEmployerTaskChange() {
+      const checked = Array.from(document.querySelectorAll('.emp-task-cb:checked')).map(cb => cb.value);
+      const chipBox = document.getElementById('emp-selected-chips');
+      chipBox.innerHTML = checked.length === 0
+        ? `<span class="muted">कोई काम नहीं चुना गया है (ऊपर Work List आइकन दबाएं)</span>`
+        : checked.map(t => `<span class="chip">✓ ${t}</span>`).join('');
+      calculateFee();
+    }
 
-    // ==================== EMPLOYER WORK AREA (WITH COLLAPSIBLE WORK LIST ICON) ====================
-    document.getElementById('emp-work-area').innerHTML = `
-      <div class="card">
-        <h2>Create New Work Request</h2>
-        
-        <label><strong>1. Select One or Multiple Tasks</strong></label>
-        
-        <!-- Work List Icon Button -->
-        <button type="button" class="work-list-toggle-btn" onclick="toggleWorkDrawer('emp-work-drawer', 'emp-drawer-arrow')">
-          <span>📋 Work List (काम की लिस्ट देखें / चुनें)</span>
-          <span id="emp-drawer-arrow">▼ खोलें</span>
-        </button>
+    function calculateFee() {
+      const selectedTasks = document.querySelectorAll('.emp-task-cb:checked').length;
+      const workers = Math.max(1, parseInt(document.getElementById('emp-workers').value) || 1);
+      const days = Math.max(1, parseInt(document.getElementById('emp-days').value) || 1);
+      const fee = selectedTasks * workers * days * 10;
 
-        <!-- Hidden Work List Drawer -->
-        <div id="emp-work-drawer" class="work-drawer">
-          ${buildCategorizedCheckboxes('emp-task-cb', 'onEmployerTaskChange')}
-        </div>
+      document.getElementById('emp-fee-breakdown').innerText =
+        `${selectedTasks} task × ${workers} worker × ${days} day × ₹10`;
+      document.getElementById('emp-req-fee').innerText = fee;
+      return { selectedTasks, workers, days, fee };
+    }
 
-        <!-- Selected Tasks Preview -->
-        <div id="emp-selected-chips" class="selected-chips">
-          <span class="muted">कोई काम नहीं चुना गया है (ऊपर Work List आइकन दबाएं)</span>
-        </div>
+    function submitWorkRequest() {
+      const checkedBoxes = Array.from(document.querySelectorAll('.emp-task-cb:checked')).map(cb => cb.value);
+      const { workers, days, fee } = calculateFee();
 
-        <label><strong>2. Number of Kamgars (Workers)</strong></label>
-        <input type="number" id="emp-workers" value="1" min="1" oninput="calculateFee()" />
+      if (checkedBoxes.length === 0) {
+        alert("Kripya 'Work List' par click karke kam se kam 1 task select karein.");
+        return;
+      }
+      if (appState.emp.wallet < fee) {
+        alert(`Wallet mein kam balance hai! Required Fee: ₹${fee}. Pehle '+ Add Money via UPI' se paise jodein.`);
+        return;
+      }
 
-        <label><strong>3. Number of Days</strong></label>
-        <input type="number" id="emp-days" value="1" min="1" oninput="calculateFee()" />
+      appState.requests.unshift({
+        id: 'REQ-' + Math.floor(1000 + Math.random() * 9000),
+        empName: document.getElementById('emp-name').value.trim(),
+        empMobile: document.getElementById('emp-mobile').value.trim(),
+        tasks: checkedBoxes,
+        workers,
+        days,
+        fee,
+        status: 'PENDING',
+        kamgarName: null,
+        kamgarMobile: null
+      });
 
-        <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; margin:12px 0;">
-          <p style="margin:0;">Fee Rate: <strong>₹10 per task × per worker × per day</strong></p>
-          <p id="emp-fee-breakdown" class="muted" style="margin:5px 0;">0 task × 1 worker × 1 day × ₹10</p>
-          <h3 style="margin:5px 0;">Required Fee: ₹ <span id="emp-req-fee">0</span></h3>
-          <small class="muted">* Fee is deducted from your wallet immediately when a Kamgar accepts the request.</small>
-        </div>
+      document.getElementById('emp-work-drawer').classList.remove('open');
+      document.getElementById('emp-drawer-arrow').innerText = '▼ खोलें';
+      renderEmployerLists();
+      alert("Work Request safaltapoorvak post ho gayi!");
+    }
 
-        <button class="btn" onclick="submitWorkRequest()">Submit Work Request</button>
-      </div>
+    function completeWorkRequest(reqId) {
+      const idx = appState.requests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const job = appState.requests.splice(idx, 1)[0];
+      job.status = 'COMPLETED';
+      appState.completedJobs.unshift(job);
+      renderEmployerLists();
+      renderKamgarRequests();
+    }
 
-      <div class="card">
-        <h2>Active & Pending Work Requests</h2>
-        <div id="emp-active-requests"><p class="muted">No active or pending requests.</p></div>
-      </div>
+    function renderEmployerLists() {
+      const activeDiv = document.getElementById('emp-active-requests');
+      const compDiv = document.getElementById('emp-completed-history');
 
-      <div class="card">
-        <h2>Completed Work History</h2>
- <!-- ==================== UPDATED PART 4: KAMGAR DASHBOARD WITH WORK LIST ICON ==================== -->
-  <script>
-    document.getElementById('kam-work-area').innerHTML = `
-      <!-- My Skills List -->
-      <div class="card">
-        <h2>My Skills List</h2>
-        <p class="muted">Select your skills below. You will <strong>only</strong> receive incoming work requests matching these selected skills.</p>
-        
-        <!-- Work List Icon Button for Kamgar -->
-        <button type="button" class="work-list-toggle-btn" onclick="toggleWorkDrawer('kam-work-drawer', 'kam-drawer-arrow')">
-          <span>📋 Work List (अपने काम की लिस्ट देखें / चुनें)</span>
-          <span id="kam-drawer-arrow">▼ खोलें</span>
-        </button>
+      activeDiv.innerHTML = appState.requests.length === 0
+        ? `<p class="muted">No active or pending requests.</p>`
+        : appState.requests.map(r => `
+          <div style="border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${r.tasks.join(', ')}</strong>
+              <span class="badge" style="background:${r.status === 'ACCEPTED' ? '#dcfce7' : '#fef9c3'};">${r.status}</span>
+            </div>
+            <p class="muted" style="margin:5px 0;">Workers: ${r.workers} | Days: ${r.days} | Fee: ₹${r.fee}</p>
+            ${r.status === 'ACCEPTED' ? `
+              <p style="margin:5px 0; color:#15803d;"><strong>Assigned Kamgar:</strong> ${r.kamgarName} (📞 ${r.kamgarMobile})</p>
+              <button type="button" class="btn btn-success" onclick="completeWorkRequest('${r.id}')">Mark Job as Completed</button>
+            ` : `<small class="muted">Waiting for a matching Kamgar to accept...</small>`}
+          </div>
+        `).join('');
 
-        <!-- Hidden Work List Drawer for Kamgar -->
-        <div id="kam-work-drawer" class="work-drawer">
-          ${buildCategorizedCheckboxes('kam-skill-cb', 'onKamgarSkillChange')}
-        </div>
-
-        <!-- Selected Skills Chips -->
-        <div id="kam-selected-chips" class="selected-chips">
-          <span class="muted">अभी कोई स्किल नहीं चुनी गई है (ऊपर Work List आइकन दबाएं)</span>
-        </div>
-
-        <button class="btn" onclick="saveKamgarSkills()">Save My Skills</button>
-        <p id="kam-skills-status" class="muted" style="margin-top:8px;"></p>
-      </div>
-
-      <!-- Active Accepted Job -->
-      <div class="card">
-        <h2>Active Accepted Job</h2>
-        <div id="kam-active-job"><p class="muted">No active accepted job right now.</p></div>
-      </div>
-
-      <!-- Incoming Work Requests -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="margin:0;">Incoming Work Requests</h2>
-          <button class="btn" onclick="renderKamgarRequests()">Refresh Requests</button>
-        </div>
-        <div id="kam-incoming-requests"><p class="muted">Save your skills above to see matching work requests.</p></div>
-      </div>
-
-      <!-- Wallet Transactions -->
-      <div class="card">
-        <h2>Wallet Transactions</h2>
-        <div id="kam-txns-list"><p class="muted">No transactions yet.</p></div>
-      </div>
-    `;
-
+      compDiv.innerHTML = appState.completedJobs.length === 0
+        ? `<p class="muted">No completed jobs yet.</p>`
+        : appState.completedJobs.map(j => `
+          <div style="border:1px solid #e2e8f0; background:#f8fafc; padding:12px; border-radius:8px; margin-bottom:10px;">
+            <strong>${j.tasks.join(', ')}</strong> <span class="badge">COMPLETED</span>
+            <p class="muted" style="margin:5px 0;">Kamgar: ${j.kamgarName} | Workers: ${j.workers} | Days: ${j.days} | Fee Paid: ₹${j.fee}</p>
+            <small style="color:#dc2626;">🔒 Contact number & chat permanently disabled.</small>
+          </div>
+        `).join('');
+    }
+    // ==================== KAMGAR FUNCTIONS ====================
     function onKamgarSkillChange() {
       const checked = Array.from(document.querySelectorAll('.kam-skill-cb:checked')).map(cb => cb.value);
       const chipBox = document.getElementById('kam-selected-chips');
-      if (checked.length === 0) {
-        chipBox.innerHTML = `<span class="muted">अभी कोई स्किल नहीं चुनी गई है (ऊपर Work List आइकन दबाएं)</span>`;
-      } else {
-        chipBox.innerHTML = checked.map(t => `<span class="chip">✓ ${t}</span>`).join('');
-      }
+      chipBox.innerHTML = checked.length === 0
+        ? `<span class="muted">अभी कोई स्किल नहीं चुनी गई है (ऊपर Work List आइकन दबाएं)</span>`
+        : checked.map(t => `<span class="chip">✓ ${t}</span>`).join('');
     }
 
     function saveKamgarSkills() {
@@ -597,10 +635,8 @@
         return;
       }
       appState.kam.skills = selected;
-      // Save karne ke baad list ko wapas chhupa dein
       document.getElementById('kam-work-drawer').classList.remove('open');
       document.getElementById('kam-drawer-arrow').innerText = '▼ खोलें';
-
       document.getElementById('kam-skills-status').innerHTML =
         `<b style="color:green;">✓ Saved Skills (${selected.length}):</b> अब आपको इन्हीं कामों की रिक्वेस्ट दिखेंगी।`;
       renderKamgarRequests();
@@ -611,14 +647,11 @@
       const incomingDiv = document.getElementById('kam-incoming-requests');
       const kamMobile = document.getElementById('kam-mobile')?.value.trim();
 
-      const myActiveJob = appState.requests.find(
-        r => r.status === 'ACCEPTED' && r.kamgarMobile === kamMobile
-      );
+      const myActiveJob = appState.requests.find(r => r.status === 'ACCEPTED' && r.kamgarMobile === kamMobile);
 
-      if (!myActiveJob) {
-        activeDiv.innerHTML = `<p class="muted">No active accepted job right now.</p>`;
-      } else {
-        activeDiv.innerHTML = `
+      activeDiv.innerHTML = !myActiveJob
+        ? `<p class="muted">No active accepted job right now.</p>`
+        : `
           <div style="border:2px solid #16a34a; background:#f0fdf4; padding:14px; border-radius:8px;">
             <div style="display:flex; justify-content:space-between;">
               <strong>${myActiveJob.tasks.join(', ')}</strong>
@@ -628,7 +661,6 @@
             <p class="muted" style="margin:0;">Workers Needed: ${myActiveJob.workers} | Duration: ${myActiveJob.days} Day(s)</p>
           </div>
         `;
-      }
 
       if (appState.kam.skills.length === 0) {
         incomingDiv.innerHTML = `<p class="muted">Please select and save your skills above to receive matching requests.</p>`;
@@ -636,47 +668,34 @@
       }
 
       const matchingRequests = appState.requests.filter(req =>
-        req.status === 'PENDING' &&
-        req.tasks.some(task => appState.kam.skills.includes(task))
+        req.status === 'PENDING' && req.tasks.some(task => appState.kam.skills.includes(task))
       );
 
-      if (matchingRequests.length === 0) {
-        incomingDiv.innerHTML = `<p class="muted">No matching incoming work requests available right now.</p>`;
-        return;
-      }
-
-      incomingDiv.innerHTML = matchingRequests.map(req => `
-        <div style="border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>Tasks: ${req.tasks.join(', ')}</strong>
-            <span class="badge">ID: ${req.id}</span>
+      incomingDiv.innerHTML = matchingRequests.length === 0
+        ? `<p class="muted">No matching incoming work requests available right now.</p>`
+        : matchingRequests.map(req => `
+          <div style="border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>Tasks: ${req.tasks.join(', ')}</strong>
+              <span class="badge">ID: ${req.id}</span>
+            </div>
+            <p class="muted" style="margin:6px 0;">Employer: ${req.empName} | Workers: ${req.workers} | Days: ${req.days}</p>
+            <button type="button" class="btn btn-success" onclick="acceptWorkRequest('${req.id}')">Accept Work Request</button>
           </div>
-          <p class="muted" style="margin:6px 0;">
-            Employer: ${req.empName} | Workers: ${req.workers} | Days: ${req.days}
-          </p>
-          <button class="btn btn-success" onclick="acceptWorkRequest('${req.id}')">Accept Work Request</button>
-        </div>
-      `).join('');
+        `).join('');
     }
 
     function acceptWorkRequest(reqId) {
       const kamName = document.getElementById('kam-name').value.trim();
       const kamMobile = document.getElementById('kam-mobile').value.trim();
 
-      const alreadyActive = appState.requests.some(
-        r => r.status === 'ACCEPTED' && r.kamgarMobile === kamMobile
-      );
-      if (alreadyActive) {
-        alert("Aapka pehle se ek Active Job chal raha hai. Pehle use complete hone dein.");
+      if (appState.requests.some(r => r.status === 'ACCEPTED' && r.kamgarMobile === kamMobile)) {
+        alert("Aapka pehle se ek Active Job chal raha hai.");
         return;
       }
 
       const req = appState.requests.find(r => r.id === reqId && r.status === 'PENDING');
-      if (!req) {
-        alert("Yeh request ab uplabdh nahi hai.");
-        renderKamgarRequests();
-        return;
-      }
+      if (!req) return;
 
       if (appState.emp.wallet < req.fee) {
         alert("Work Provider ke wallet mein abhi paryapt balance nahi hai.");
@@ -698,11 +717,9 @@
       updateWalletUI('emp');
       renderEmployerLists();
       renderKamgarRequests();
-
-      alert(`Badhai ho! Aapne job accept kar li hai. Employer ke wallet se ₹${req.fee} deduct ho gaye hain.`);
+      alert(`Badhai ho! Job accept ho gayi hai aur Employer ke wallet se ₹${req.fee} deduct ho gaye hain.`);
     }
   </script>
-
 
 </body>
 </html>
