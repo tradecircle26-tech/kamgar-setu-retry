@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KaamSetu - Malik & Kamgar Platform</title>
+  <style>
+    :root { --p:#2563eb; --s:#10b981; --d:#ef4444; --w:#f59e0b; --dark:#1e293b; --sp:#7c3aed; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI', sans-serif; }
+    body { background:#f1f5f9; color:var(--dark); min-height:100vh; display:flex; flex-direction:column; }
+    header { background:var(--dark); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+    .container { max-width:880px; margin:20px auto; padding:0 15px; flex:1; width:100%; }
+    .hidden { display:none !important; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:30px; }
+    @media(max-width:600px){ .grid2 { grid-template-columns:1fr; } }
+    .role-card { background:#fff; border-radius:14px; padding:32px 20px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,0.08); cursor:pointer; border:2px solid transparent; transition:0.2s; }
+    .role-card:hover { border-color:var(--p); transform:translateY(-3px); }
+    .card { background:#fff; border-radius:12px; padding:18px; box-shadow:0 3px 10px rgba(0,0,0,0.05); margin-bottom:16px; }
+    .card h3 { margin-bottom:12px; color:var(--p); border-bottom:1px solid #e2e8f0; padding-bottom:6px; }
+    input[type="text"], input[type="tel"], input[type="number"] { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin:5px 0 12px; font-size:0.95rem; }
+    .btn { width:100%; padding:11px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; color:#fff; background:var(--p); font-size:0.95rem; }
+    .btn-s { background:var(--s); } .btn-d { background:var(--d); } .btn-w { background:var(--w); } .btn-sp { background:var(--sp); }
+    .btn-sm { padding:6px 12px; border:none; border-radius:6px; cursor:pointer; color:#fff; font-weight:bold; font-size:0.85rem; }
+    .work-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin:8px 0 14px; }
+    .work-item { border:1px solid #cbd5e1; padding:9px; border-radius:8px; display:flex; align-items:center; gap:6px; background:#f8fafc; cursor:pointer; font-size:0.9rem; }
+    .special-banner { background:linear-gradient(135deg, #f3e8ff, #e0e7ff); border:2px dashed var(--sp); border-radius:12px; padding:15px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .comm-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:10px 0; }
+    .comm-btn { padding:8px 4px; border:none; border-radius:6px; color:#fff; font-weight:bold; font-size:0.8rem; text-align:center; text-decoration:none; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; font-size:0.85rem; margin-top:8px; }
+    th, td { border:1px solid #e2e8f0; padding:8px; text-align:left; }
+    th { background:#f8fafc; }
+    video, canvas { width:100%; max-width:250px; border-radius:8px; border:2px solid var(--p); display:block; margin:8px auto; }
+    footer { text-align:center; padding:14px; font-size:0.8rem; color:#64748b; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2 style="cursor:pointer" onclick="goHome()">🛠️ KaamSetu</h2>
+  <div id="topBar" class="hidden" style="display:flex; align-items:center; gap:8px;">
+    <span style="background:#334155; padding:5px 10px; border-radius:15px; font-size:0.9rem;">💰 ₹<b id="balText">0</b> <button class="btn-sm btn-s" onclick="openUpi()">+UPI</button></span>
+    <button class="btn-sm btn-d" onclick="goHome()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- HOME: ONLY PART 1 MALIK & PART 2 KAMGAR -->
+  <div id="v-home">
+    <h2 style="text-align:center; margin-top:15px;">अपनी भूमिका चुनें (Select Role)</h2>
+    <div class="grid2">
+      <div class="role-card" onclick="startAuth('malik')">
+        <div style="font-size:3.5rem;">👔</div>
+        <h2>Part 1: Malik</h2>
+        <p>कामगारों की रिक्वेस्ट भेजने के लिए क्लिक करें</p>
+      </div>
+      <div class="role-card" onclick="startAuth('kamgar')">
+        <div style="font-size:3.5rem;">👷</div>
+        <h2>Part 2: Kamgar</h2>
+        <p>काम स्वीकार करने के लिए क्लिक करें</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-STEP KYC AUTH -->
+  <div id="v-auth" class="hidden">
+    <div class="card" style="max-width:460px; margin:auto;">
+      <h3 id="authHead">Login / KYC</h3>
+      <div id="step1">
+        <label>पूरा नाम</label><input type="text" id="inName" placeholder="अपना नाम लिखें">
+        <label>मोबाइल नंबर</label><input type="tel" id="inMob" maxlength="10" placeholder="10 अंकों का नंबर">
+        <button class="btn" onclick="sendOtp()">OTP भेजें</button>
+        <div id="otpArea" class="hidden" style="margin-top:12px;">
+          <label>OTP डालें (Demo: 1234)</label><input type="number" id="inOtp" placeholder="1234">
+          <button class="btn btn-s" onclick="checkOtp()">Verify OTP</button>
+        </div>
+      </div>
+      <div id="step2" class="hidden">
+        <p style="color:var(--s); font-weight:bold; margin-bottom:8px;">✅ Step 1: Mobile Verified</p>
+        <label>Step 2: आधार कार्ड की फोटो अपलोड करें</label>
+        <input type="file" accept="image/*" onchange="aadhaarOk=true">
+        <button class="btn" style="margin-top:12px;" onclick="goStep3()">Next: Live Selfie</button>
+      </div>
+      <div id="step3" class="hidden">
+        <p style="color:var(--s); font-weight:bold; margin-bottom:8px;">✅ Step 2: Aadhaar Uploaded</p>
+        <label>Step 3: लाइव सेल्फी लें</label>
+        <video id="cam" autoplay playsinline></video>
+        <canvas id="snap" class="hidden"></canvas>
+        <button class="btn btn-w" onclick="takeSelfie()">📸 सेल्फी खींचें</button>
+        <button id="doneReg" class="btn btn-s hidden" style="margin-top:8px;" onclick="createAccount()">✅ अकाउंट और वॉलेट बनाएं</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 1: MALIK DASHBOARD -->
+  <div id="v-malik" class="hidden">
+    <!-- SEPARATE SPECIAL REQUEST ICON / CARD -->
+    <div class="special-banner">
+      <div>
+        <h3 style="color:var(--sp); margin-bottom:4px;">⭐ Special Work Request (खास काम)</h3>
+        <p style="font-size:0.85rem; color:#475569;">लिस्ट से बाहर का कोई भी खास काम लिखकर भेजें (फिक्स्ड फीस: <b>₹100</b>)</p>
+      </div>
+      <button class="btn-sm btn-sp" style="padding:10px 16px;" onclick="toggleSpecialForm()">⭐ Special Request भेजें</button>
+    </div>
+
+    <!-- SPECIAL REQUEST FORM (HIDDEN BY DEFAULT) -->
+    <div id="specialFormCard" class="card hidden" style="border:2px solid var(--sp);">
+      <h3 style="color:var(--sp);">⭐ नई Special Request बनाएँ (फीस: ₹100)</h3>
+      <label>अपने खास काम का विवरण लिखें (उदा. AC रिपेयर, वेल्डिंग, माली, गार्ड आदि):</label>
+      <input type="text" id="spDesc" placeholder="यहाँ काम का नाम और विवरण लिखें...">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>कितने कामगार?</label><input type="number" id="spKamgar" value="1" min="1"></div>
+        <div><label>कितने दिन?</label><input type="number" id="spDays" value="1" min="1"></div>
+      </div>
+      <p style="background:#f3e8ff; padding:10px; border-radius:8px; margin-bottom:10px; color:#5b21b6;"><b>फिक्स्ड फीस: ₹100 प्रति कामगार</b> (एक्सेप्ट होने पर Malik और Kamgar दोनों से ₹100-₹100 कटेंगे)</p>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-sp" onclick="postSpecialReq()">🚀 Special Request भेजें</button>
+        <button class="btn btn-d" style="width:35%;" onclick="toggleSpecialForm()">बंद करें</button>
+      </div>
+    </div>
+
+    <!-- REGULAR WORK LIST -->
+    <div class="card">
+      <h3>📢 सामान्य काम पोस्ट करें (Regular Request - ₹10 फीस)</h3>
+      <label>1. काम चुनें (मल्टीपल चुन सकते हैं):</label>
+      <div class="work-grid" id="malikWorks"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>2. कितने कामगार?</label><input type="number" id="mKamgar" value="1" min="1" oninput="calcFee()"></div>
+        <div><label>3. कितने दिन?</label><input type="number" id="mDays" value="1" min="1" oninput="calcFee()"></div>
+      </div>
+      <p style="background:#eff6ff; padding:10px; border-radius:8px; margin-bottom:10px;"><b>कुल फीस: ₹<span id="mFee">0</span></b> (₹10 × काम × कामगार × दिन | एक्सेप्ट होने पर कटेगी)</p>
+      <button class="btn" onclick="postReq()">🚀 सामान्य रिक्वेस्ट भेजें</button>
+    </div>
+
+    <div class="card">
+      <h3>📋 मेरी वर्क रिक्वेस्ट और हिस्ट्री</h3>
+      <div id="mReqList"></div>
+    </div>
+  </div>
+
+  <!-- PART 2: KAMGAR DASHBOARD -->
+  <div id="v-kamgar" class="hidden">
+    <div class="card">
+      <h3>🛠️ अपनी स्किल चुनें (Select Skills)</h3>
+      <div class="work-grid" id="kSkills"></div>
+      <div style="background:#f3e8ff; padding:10px; border-radius:8px; margin-bottom:10px; border:1px solid #d8b4fe;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; color:#5b21b6;">
+          <input type="checkbox" id="kSpecialCheck" style="transform:scale(1.2);">
+          <span>⭐ Special Work Requests भी प्राप्त करें (₹100 फीस वाले खास काम)</span>
+        </label>
+      </div>
+      <button class="btn btn-s" onclick="saveSkills()">💾 स्किल सेव करें</button>
+    </div>
+    <div id="kActiveBox" class="card hidden" style="border:2px solid var(--p);">
+      <h3>🔥 चालू काम (एक बार में एक काम)</h3>
+      <div id="kActiveJob"></div>
+    </div>
+    <div id="kAvailBox" class="card">
+      <h3>🔔 उपलब्ध काम की रिक्वेस्ट</h3>
+      <div id="kReqList"></div>
+    </div>
+  </div>
+
+  <!-- PART 3: ADMIN DASHBOARD -->
+  <div id="v-admin" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>🛡️ Part 3: Admin Dashboard</h3>
+### 🟢 PART 2 of 2: पूरा JavaScript लॉजिक और `</html>`
+
+*(ठीक Part 1 के नीचे यह पूरा Part 2 पेस्ट करें और फाइल सेव कर दें)*
+
+```html
+<!-- START PART 2 -->
+<script>
+const WORKS = ["राजमिस्त्री", "मजदूर", "प्लंबर", "इलेक्ट्रीशियन", "पेंटर", "बढ़ई", "सफाई कर्मी", "ड्राइवर"];
+let db = JSON.parse(localStorage.getItem('ks_db_v2')) || { users:[], reqs:[], rev:0 };
+let curUser = null, tRole = '', tName = '', tMob = '', aadhaarOk = false, stream = null;
+
+function save() {
+  localStorage.setItem('ks_db_v2', JSON.stringify(db));
+  if(curUser) { curUser = db.users.find(u => u.id === curUser.id); document.getElementById('balText').innerText = curUser.wallet; }
+}
+function hideAll() { ['v-home','v-auth','v-malik','v-kamgar','v-admin'].forEach(i => document.getElementById(i).classList.add('hidden')); }
+function goHome() {
+  if(stream) stream.getTracks().forEach(t => t.stop());
+  curUser = null; document.getElementById('topBar').classList.add('hidden'); hideAll();
+  document.getElementById('v-home').classList.remove('hidden');
+}
+function startAuth(r) {
+  tRole = r; aadhaarOk = false; hideAll(); document.getElementById('v-auth').classList.remove('hidden');
+  document.getElementById('authHead').innerText = r === 'malik' ? 'Part 1: Malik Login / KYC' : 'Part 2: Kamgar Login / KYC';
+  ['step1','step2','step3','otpArea'].forEach(i => document.getElementById(i).classList.add('hidden'));
+  document.getElementById('step1').classList.remove('hidden');
+}
+function sendOtp() {
+  tName = document.getElementById('inName').value.trim(); tMob = document.getElementById('inMob').value.trim();
+  if(!tName || tMob.length !== 10) return alert("सही नाम और 10 अंकों का मोबाइल नंबर डालें");
+  document.getElementById('otpArea').classList.remove('hidden'); alert("OTP भेजा गया: 1234");
+}
+function checkOtp() {
+  if(document.getElementById('inOtp').value !== '1234') return alert("गलत OTP (1234 डालें)");
+  let ex = db.users.find(u => u.mob === tMob && u.role === tRole);
+  if(ex) { curUser = ex; openDash(); return; }
+  document.getElementById('step1').classList.add('hidden'); document.getElementById('step2').classList.remove('hidden');
+}
+async function goStep3() {
+  if(!aadhaarOk) return alert("आधार कार्ड की फोटो अपलोड करें");
+  document.getElementById('step2').classList.add('hidden'); document.getElementById('step3').classList.remove('hidden');
+  try { stream = await navigator.mediaDevices.getUserMedia({video:true}); document.getElementById('cam').srcObject = stream; } catch(e){}
+}
+function takeSelfie() {
+  let c = document.getElementById('snap'), v = document.getElementById('cam'); c.width = 250; c.height = 180;
+  let ctx = c.getContext('2d');
+  if(stream) ctx.drawImage(v, 0, 0, 250, 180); else { ctx.fillStyle="#cbd5e1"; ctx.fillRect(0,0,250,180); ctx.fillStyle="#000"; ctx.fillText("Selfie OK ✅", 90, 90); }
+  c.classList.remove('hidden'); document.getElementById('doneReg').classList.remove('hidden');
+}
+function createAccount() {
+  if(stream) stream.getTracks().forEach(t => t.stop());
+  curUser = { id:'U'+Date.now(), role:tRole, name:tName, mob:tMob, wallet:0, skills:[], acceptSpecial:false };
+  db.users.push(curUser); save(); alert("अकाउंट और वॉलेट बन गया! अब UPI से पैसे जोड़ें।"); openDash();
+}
+function openDash() {
+  hideAll(); document.getElementById('topBar').classList.remove('hidden'); document.getElementById('balText').innerText = curUser.wallet;
+  if(curUser.role === 'malik') {
+    document.getElementById('v-malik').classList.remove('hidden');
+    document.getElementById('malikWorks').innerHTML = WORKS.map(w => '<label class="work-item"><input type="checkbox" name="mw" value="'+w+'" onchange="calcFee()">'+w+'</label>').join('');
+    calcFee(); renderMalik();
+  } else {
+    document.getElementById('v-kamgar').classList.remove('hidden');
+    document.getElementById('kSkills').innerHTML = WORKS.map(w => '<label class="work-item"><input type="checkbox" name="ks" value="'+w+'" '+(curUser.skills.includes(w)?'checked':'')+'>'+w+'</label>').join('');
+    document.getElementById('kSpecialCheck').checked = !!curUser.acceptSpecial;
+    renderKamgar();
+  }
+}
+function openUpi() { document.getElementById('upiModal').classList.remove('hidden'); }
+function closeUpi() { document.getElementById('upiModal').classList.add('hidden'); }
+function addMoney() {
+  let a = parseInt(document.getElementById('upiAmt').value); if(!a || a<=0) return;
+  curUser.wallet += a; save(); closeUpi(); alert("₹"+a+" वॉलेट में जुड़ गए!");
+  if(curUser.role === 'kamgar') renderKamgar();
+}
+function toggleSpecialForm() {
+  document.getElementById('specialFormCard').classList.toggle('hidden');
+}
+function postSpecialReq() {
+  let desc = document.getElementById('spDesc').value.trim();
+  let kc = parseInt(document.getElementById('spKamgar').value) || 0;
+  let days = parseInt(document.getElementById('spDays').value) || 0;
+  if(!desc) return alert("कृपया Special Request का काम लिखें!");
+  if(kc < 1 || days < 1) return alert("कामगार और दिन सही डालें!");
+  let fee = 100; // FIXED ₹100 FEE FOR SPECIAL REQUEST
+  if(curUser.wallet < fee * kc) {
+    alert("⚠️ वॉलेट में पर्याप्त पैसे नहीं हैं! Special Request के लिए ₹" + (fee * kc) + " चाहिए।");
+    openUpi(); return;
+  }
+  for(let i=0; i<kc; i++) {
+    db.reqs.unshift({
+      id: 'SP' + Math.floor(1000+Math.random()*9000) + i,
+      isSpecial: true,
+      mId: curUser.id, mName: curUser.name, mMob: curUser.mob,
+      works: ['⭐ Special: ' + desc],
+      days: days, fee: fee, status: 'pending',
+      kId: null, kName: null, kMob: null, mDone: false, kDone: false, targetK: null
+    });
+  }
+  save();
+  document.getElementById('spDesc').value = '';
+  toggleSpecialForm();
+  alert("⭐ Special Request भेज दी गई है! एक्सेप्ट होने पर ₹100 फीस कटेगी।");
+  renderMalik();
+}
+function calcFee() {
+  let w = document.querySelectorAll('input[name="mw"]:checked').length;
+  let k = parseInt(document.getElementById('mKamgar').value)||0, d = parseInt(document.getElementById('mDays').value)||0;
+  document.getElementById('mFee').innerText = w * k * d * 10;
+}
+function postReq(rep) {
+  let works = rep ? rep.works : Array.from(document.querySelectorAll('input[name="mw"]:checked')).map(e=>e.value);
+  let kc = rep ? 1 : parseInt(document.getElementById('mKamgar').value);
+  let days = rep ? rep.days : parseInt(document.getElementById('mDays').value);
+  if(!works.length || kc<1 || days<1) return alert("काम, कामगार और दिन सही चुनें");
+  let fee = (rep && rep.isSpecial) ? 100 : (works.length * days * 10);
+  if(curUser.wallet < fee * kc) { alert("वॉलेट में पर्याप्त पैसे नहीं हैं! आवश्यक: ₹"+(fee*kc)); openUpi(); return; }
+  for(let i=0; i<kc; i++) {
+    db.reqs.unshift({ id:'R'+Math.floor(1000+Math.random()*9000)+i, isSpecial: !!(rep && rep.isSpecial), mId:curUser.id, mName:curUser.name, mMob:curUser.mob, works, days, fee, status:'pending', kId:null, kName:null, kMob:null, mDone:false, kDone:false, targetK: rep?rep.kId:null });
+  }
+  save(); alert("रिक्वेस्ट भेज दी गई!"); renderMalik();
+}
+function renderMalik() {
+  let list = db.reqs.filter(r => r.mId === curUser.id);
+  document.getElementById('mReqList').innerHTML = list.map(r => {
+    let body = '<span style="color:#b45309">⏳ Waiting...</span>';
+    if(r.status === 'active') {
+      let btn = r.mDone ? '<p style="color:#d97706">⏳ Kamgar के Work Done का इंतज़ार...</p>' : '<button class="btn btn-s" onclick="workDone(\''+r.id+'\',\'m\')">✅ Work Done</button>';
+      body = '<p>👷 '+r.kName+' | 📞 '+r.kMob+'</p><div class="comm-grid"><a href="tel:'+r.kMob+'" class="comm-btn" style="background:#0284c7">📞 Call</a><a href="https://wa.me/91'+r.kMob+'" target="_blank" class="comm-btn" style="background:#16a34a">💬 WhatsApp</a><button class="comm-btn" style="background:#ea580c" onclick="alert(\'📍 GPS Live\')">📍 GPS</button><button class="comm-btn" style="background:#7c3aed" onclick="alert(\'🎙️ Voice Chat\')">🎙️ Voice</button></div>'+btn;
+    } else if(r.status === 'completed') {
+      body = '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;"><span>✅ Completed ('+r.kName+' - नंबर लॉक)</span><button class="btn-sm" style="background:var(--p)" onclick="reqAgain(\''+r.id+'\')">🔄 Request Again</button></div>';
+    }
+    let tag = r.isSpecial ? '<span style="background:#f3e8ff; color:#6b21a8; padding:2px 6px; border-radius:4px; font-size:0.75rem;">SPECIAL</span> ' : '';
+    return '<div style="border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:10px;">'+tag+'<b>#'+r.id+' - '+r.works.join(', ')+'</b> ('+r.days+' दिन | फीस: ₹'+r.fee+')<div style="margin-top:6px;">'+body+'</div></div>';
+  }).join('') || '<p>कोई रिक्वेस्ट नहीं</p>';
+}
+function reqAgain(id) { let r = db.reqs.find(x=>x.id===id); if(r) postReq({works:r.works, days:r.days, kId:r.kId, isSpecial:r.isSpecial}); }
+function saveSkills() {
+  curUser.skills = Array.from(document.querySelectorAll('input[name="ks"]:checked')).map(e=>e.value);
+  curUser.acceptSpecial = document.getElementById('kSpecialCheck').checked;
+  save(); alert("स्किल सेव हो गई!"); renderKamgar();
+}
+function renderKamgar() {
+  let act = db.reqs.find(r => r.kId === curUser.id && r.status === 'active');
+  if(act) {
+    document.getElementById('kActiveBox').classList.remove('hidden'); document.getElementById('kAvailBox').classList.add('hidden');
+    let btn = act.kDone ? '<p style="color:#d97706">⏳ Malik के Work Done का इंतज़ार...</p>' : '<button class="btn btn-s" onclick="workDone(\''+act.id+'\',\'k\')">✅ Work Done</button>';  let avail = db.reqs.filter(r => {
+    if(r.status !== 'pending') return false;
+    if(r.targetK && r.targetK !== curUser.id) return false;
+    if(r.isSpecial) return !!curUser.acceptSpecial;
+    return r.works.some(w => curUser.skills.includes(w));
+  });
+  document.getElementById('kReqList').innerHTML = avail.map(r => {
+    let badge = r.isSpecial ? '<span style="background:#f3e8ff; color:#6b21a8; padding:2px 6px; border-radius:4px; font-size:0.75rem; font-weight:bold;">⭐ SPECIAL REQUEST</span><br>' : '';
+    return '<div style="border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;"><div>'+badge+'<b>'+r.works.join(', ')+'</b><br><small>Malik: '+r.mName+' | दिन: '+r.days+' | फीस: <b style="color:var(--d)">₹'+r.fee+'</b></small></div><button class="btn-sm btn-s" onclick="acceptReq(\''+r.id+'\')">Accept</button></div>';
+  }).join('') || '<p>आपकी स्किल के अनुसार कोई नई रिक्वेस्ट नहीं</p>';
+}
+function acceptReq(id) {
+  let r = db.reqs.find(x=>x.id===id), m = db.users.find(u=>u.id===r.mId);
+  if(curUser.wallet < r.fee) { alert("आपके वॉलेट में पैसे कम हैं! ₹"+r.fee+" चाहिए।"); openUpi(); return; }
+  if(!m || m.wallet < r.fee) return alert("Malik के वॉलेट में बैलेंस कम है");
+  curUser.wallet -= r.fee; m.wallet -= r.fee; db.rev += (r.fee * 2);
+  r.status = 'active'; r.kId = curUser.id; r.kName = curUser.name; r.kMob = curUser.mob;
+  save(); alert("काम स्वीकार हो गया! आपके वॉलेट से ₹"+r.fee+" फीस कटी।"); renderKamgar();
+}
+function workDone(id, who) {
+  let r = db.reqs.find(x=>x.id===id);
+  if(who==='m') r.mDone = true; else r.kDone = true;
+  if(r.mDone && r.kDone) { r.status = 'completed'; alert("दोनों तरफ से Work Done हो गया! नंबर व बटन लॉक कर दिए गए हैं।"); }
+  else alert("आपका Work Done दर्ज हो गया है।");
+  save(); curUser.role==='malik' ? renderMalik() : renderKamgar();
+}
+function adminLogin() {
+  if(prompt("Admin Password (admin123):") !== 'admin123') return alert("गलत पासवर्ड");
+  hideAll(); document.getElementById('topBar').classList.add('hidden'); document.getElementById('v-admin').classList.remove('hidden');
+  document.getElementById('adM').innerText = db.users.filter(u=>u.role==='malik').length;
+  document.getElementById('adK').innerText = db.users.filter(u=>u.role==='kamgar').length;
+  document.getElementById('adRev').innerText = db.rev;
+  document.getElementById('adUsers').innerHTML = db.users.map(u => '<tr><td>'+u.role+'</td><td>'+u.name+' ('+u.mob+')</td><td>✅ Verified</td><td>₹'+u.wallet+'</td></tr>').join('');
+  document.getElementById('adReqs').innerHTML = db.reqs.map(r => '<tr><td>'+r.id+'</td><td>'+r.mName+'</td><td>'+(r.kName||'-')+'</td><td>'+r.works.join(',')+' ('+r.days+'d)</td><td>₹'+(r.status==='pending'?0:r.fee*2)+'</td><td>'+r.status+'</td></tr>').join('');
+}
+</script>
+</body>
+</html>
+<!-- END PART 2 -->
