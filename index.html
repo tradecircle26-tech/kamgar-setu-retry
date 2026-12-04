@@ -286,25 +286,141 @@
   <!-- ==================== PART 3: SHARED STATE, UPI & EMPLOYER DASHBOARD ==================== -->
   <script>
     // Shared Application State (Dono portals ke beech data sync rakhne ke liye)
-    const AVAILABLE_TASKS = [
-      "Mason (Rajmistri)",
-      "Helper / Mazdoor",
-      "Plumber",
-      "Electrician",
-      "Painter",
-      "Carpenter",
-      "Loading / Unloading"
+      <!-- ==================== UPDATED PART 3: CATEGORIZED WORK LIST & EMPLOYER DASHBOARD ==================== -->
+  <style>
+    /* Work List Icon Button & Collapsible Drawer Styling */
+    .work-list-toggle-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; color: #fff; padding: 14px 16px; border: none;
+      border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
+      margin: 10px 0; transition: 0.2s;
+    }
+    .work-list-toggle-btn:hover { background: #334155; }
+    .work-drawer {
+      display: none; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 12px; background: #f8fafc; margin-bottom: 14px;
+      max-height: 420px; overflow-y: auto;
+    }
+    .work-drawer.open { display: block; }
+    .cat-block { margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .cat-title {
+      font-weight: bold; color: #1d4ed8; background: #dbeafe;
+      padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 14px;
+    }
+    .selected-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px;
+    }
+    .chip {
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
+      padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    }
+  </style>
+
+  <script>
+    // 1. Aapki poori Work List (6 Categories mein arranged)
+    const WORK_CATEGORIES = [
+      {
+        category: "1. Construction & Technical (निर्माण और तकनीकी)",
+        tasks: [
+          "Mason / Rajmistri (राजमिस्त्री / गवंडी)",
+          "Tiles & Granite Mistri (टाइल्स मिस्त्री)",
+          "Painter (पेंटर)",
+          "Plumber (प्लंबर)",
+          "Electrician (इलेक्ट्रीशियन)",
+          "Carpenter (सुतार / बढ़ई)",
+          "Welder & Fabrication (वेल्डर)",
+          "POP & False Ceiling (पीओपी काम)",
+          "Centering Worker (सेंटरिंग)",
+          "Construction Helper (हेल्पर / मजूर)"
+        ]
+      },
+      {
+        category: "2. Factory & MIDC Industrial (फैक्ट्री और औद्योगिक)",
+        tasks: [
+          "Machine Helper (मशीन हेल्पर)",
+          "Warehouse & Store Helper (गोदाम हेल्पर)",
+          "Loading & Unloading Labor (हमाली / उतारने-चढ़ाने वाले)",
+          "Packaging Staff (पैकिंग स्टाफ)",
+          "Assembly Line Helper (असेंबली हेल्पर)"
+        ]
+      },
+      {
+        category: "3. Home Help & Repair (घरेलू काम और रिपेयर)",
+        tasks: [
+          "House Maid & Cleaning (घर काम / झाड़ू-पोछा)",
+          "Cook / Rasoiya (रसोइया)",
+          "Home Kitchen Helper & Dish Washer (किचन हेल्पर / बर्तन वाले)",
+          "Patient / Baby Caretaker - Aaya (मरीज / बच्चों की देखभाल)",
+          "AC, Fridge, Geyser & Appliance Repair (एसी / फ्रिज / गीज़र रिपेयर)",
+          "Water Tank & Drainage Cleaning (टंकी सफाई)",
+          "Gardening / Mali (माली)",
+          "Driver (ड्राइवर)",
+          "Car & Bike Washer (गाड़ी धोने वाले)"
+        ]
+      },
+      {
+        category: "4. Shifting, Delivery & Security (शिफ्टिंग और सुरक्षा)",
+        tasks: [
+          "Packers & Movers Labor (घर/ऑफिस शिफ्टिंग मजूर)",
+          "Tempo / Mini-Truck Helper (टेम्पो हेल्पर)",
+          "Local Delivery Boy / Runner (डिलीवरी बॉय)",
+          "Security Guard / Watchman (चौकीदार / गार्ड)"
+        ]
+      },
+      {
+        category: "5. Hotel, Catering & Events (होटल और कार्यक्रम)",
+        tasks: [
+          "Catering & Serving Boy (केटरिंग / खाना परोसने वाले)",
+          "Hotel Kitchen Helper & Dish Washer (होटल किचन हेल्पर / बर्तन वाले)",
+          "Event & Tent Setup Crew (टेंट / लाइट सेटअप)",
+          "Halwai Assistant (हलवाई हेल्पर)"
+        ]
+      },
+      {
+        category: "6. Shop, Farm & Others (दुकान, खेती और अन्य)",
+        tasks: [
+          "Shop / Showroom Helper (दुकान हेल्पर)",
+          "Farm & Harvesting Labor (खेत मजूर)",
+          "Nursery & Plantation Worker (नर्सरी काम)",
+          "Other / General Daily Labor (अन्य सामान्य काम)"
+        ]
+      }
     ];
 
+    // Toggle Function: Icon par touch karte hi Work List khulegi/band hogi
+    function toggleWorkDrawer(drawerId, arrowId) {
+      const drawer = document.getElementById(drawerId);
+      const arrow = document.getElementById(arrowId);
+      const isOpen = drawer.classList.toggle('open');
+      arrow.innerText = isOpen ? '▲ बंद करें' : '▼ खोलें';
+    }
+
+    // Helper: Categorized Checkbox HTML generator
+    function buildCategorizedCheckboxes(checkboxClass, onChangeFnName) {
+      return WORK_CATEGORIES.map(cat => `
+        <div class="cat-block">
+          <div class="cat-title">${cat.category}</div>
+          <div class="checkbox-group">
+            ${cat.tasks.map(task => `
+              <label>
+                <input type="checkbox" class="${checkboxClass}" value="${task}" onchange="${onChangeFnName}()" />
+                ${task}
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Shared Application State
     const appState = {
       emp: { wallet: 0, txns: [], name: "", mobile: "" },
       kam: { wallet: 0, txns: [], name: "", mobile: "", skills: [] },
-      requests: [],      // Pending & Active requests
-      completedJobs: [], // Completed jobs history
+      requests: [],
+      completedJobs: [],
       activeUpiRole: null
     };
 
-    // Portal Switching Logic
     function switchPortal(portal) {
       document.getElementById('employer-portal').classList.toggle('active', portal === 'employer');
       document.getElementById('kamgar-portal').classList.toggle('active', portal === 'kamgar');
@@ -315,7 +431,6 @@
       }
     }
 
-    // UPI Modal Functions
     function openUpiModal(role) {
       appState.activeUpiRole = role;
       document.getElementById('upiId').value = role === 'emp' ? 'employer@upi' : 'kamgar@upi';
@@ -369,19 +484,27 @@
       `).join('');
     }
 
-    // ==================== EMPLOYER WORK AREA HTML ====================
+    // ==================== EMPLOYER WORK AREA (WITH COLLAPSIBLE WORK LIST ICON) ====================
     document.getElementById('emp-work-area').innerHTML = `
-      <!-- Create New Work Request -->
       <div class="card">
         <h2>Create New Work Request</h2>
         
         <label><strong>1. Select One or Multiple Tasks</strong></label>
-        <div class="checkbox-group" id="emp-task-list">
-          ${AVAILABLE_TASKS.map(task => `
-            <label>
-              <input type="checkbox" class="emp-task-cb" value="${task}" onchange="calculateFee()" /> ${task}
-            </label>
-          `).join('')}
+        
+        <!-- Work List Icon Button -->
+        <button type="button" class="work-list-toggle-btn" onclick="toggleWorkDrawer('emp-work-drawer', 'emp-drawer-arrow')">
+          <span>📋 Work List (काम की लिस्ट देखें / चुनें)</span>
+          <span id="emp-drawer-arrow">▼ खोलें</span>
+        </button>
+
+        <!-- Hidden Work List Drawer -->
+        <div id="emp-work-drawer" class="work-drawer">
+          ${buildCategorizedCheckboxes('emp-task-cb', 'onEmployerTaskChange')}
+        </div>
+
+        <!-- Selected Tasks Preview -->
+        <div id="emp-selected-chips" class="selected-chips">
+          <span class="muted">कोई काम नहीं चुना गया है (ऊपर Work List आइकन दबाएं)</span>
         </div>
 
         <label><strong>2. Number of Kamgars (Workers)</strong></label>
@@ -400,138 +523,37 @@
         <button class="btn" onclick="submitWorkRequest()">Submit Work Request</button>
       </div>
 
-      <!-- Active & Pending Work Requests -->
       <div class="card">
         <h2>Active & Pending Work Requests</h2>
-        <div id="emp-active-requests">
-          <p class="muted">No active or pending requests.</p>
-        </div>
+        <div id="emp-active-requests"><p class="muted">No active or pending requests.</p></div>
       </div>
 
-      <!-- Completed Work History -->
       <div class="card">
         <h2>Completed Work History</h2>
-        <p class="muted">Contact numbers and communication tools are permanently disabled after completion.</p>
-        <div id="emp-completed-history">
-          <p class="muted">No completed jobs yet.</p>
-        </div>
-      </div>
-
-      <!-- Wallet Transactions -->
-      <div class="card">
-        <h2>Wallet Transactions</h2>
-        <div id="emp-txns-list">
-          <p class="muted">No transactions yet.</p>
-        </div>
-      </div>
-    `;
-
-    // Employer Fee Calculation & Request Logic
-    function calculateFee() {
-      const selectedTasks = document.querySelectorAll('.emp-task-cb:checked').length;
-      const workers = Math.max(1, parseInt(document.getElementById('emp-workers').value) || 1);
-      const days = Math.max(1, parseInt(document.getElementById('emp-days').value) || 1);
-      const fee = selectedTasks * workers * days * 10;
-
-      document.getElementById('emp-fee-breakdown').innerText =
-        `${selectedTasks} task × ${workers} worker × ${days} day × ₹10`;
-      document.getElementById('emp-req-fee').innerText = fee;
-      return { selectedTasks, workers, days, fee };
-    }
-
-    function submitWorkRequest() {
-      const checkedBoxes = Array.from(document.querySelectorAll('.emp-task-cb:checked')).map(cb => cb.value);
-      const { workers, days, fee } = calculateFee();
-
-      if (checkedBoxes.length === 0) {
-        alert("Kripya kam se kam 1 task select karein.");
-        return;
-      }
-      if (appState.emp.wallet < fee) {
-        alert(`Aapke wallet mein paryapt balance nahi hai! Required Fee: ₹${fee}. Kripya pehle '+ Add Money via UPI' se paise jodein.`);
-        return;
-      }
-
-      const newReq = {
-        id: 'REQ-' + Math.floor(1000 + Math.random() * 9000),
-        empName: document.getElementById('emp-name').value.trim(),
-        empMobile: document.getElementById('emp-mobile').value.trim(),
-        tasks: checkedBoxes,
-        workers,
-        days,
-        fee,
-        status: 'PENDING', // PENDING -> ACCEPTED -> COMPLETED
-        kamgarName: null,
-        kamgarMobile: null
-      };
-
-      appState.requests.unshift(newReq);
-      renderEmployerLists();
-      alert("Work Request safaltapoorvak post ho gayi! Ab Kamgar Portal par jakar ise accept kiya ja sakta hai.");
-    }
-
-    function completeWorkRequest(reqId) {
-      const idx = appState.requests.findIndex(r => r.id === reqId);
-      if (idx === -1) return;
-      const job = appState.requests.splice(idx, 1)[0];
-      job.status = 'COMPLETED';
-      appState.completedJobs.unshift(job);
-      renderEmployerLists();
-      if (typeof renderKamgarRequests === 'function') renderKamgarRequests();
-    }
-
-    function renderEmployerLists() {
-      const activeDiv = document.getElementById('emp-active-requests');
-      const compDiv = document.getElementById('emp-completed-history');
-
-      if (appState.requests.length === 0) {
-        activeDiv.innerHTML = `<p class="muted">No active or pending requests.</p>`;
-      } else {
-        activeDiv.innerHTML = appState.requests.map(r => `
-          <div style="border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between;">
-              <strong>${r.tasks.join(', ')}</strong>
-              <span class="badge" style="background:${r.status === 'ACCEPTED' ? '#dcfce7' : '#fef9c3'};">${r.status}</span>
-            </div>
-            <p class="muted" style="margin:5px 0;">Workers: ${r.workers} | Days: ${r.days} | Fee: ₹${r.fee}</p>
-            ${r.status === 'ACCEPTED' ? `
-              <p style="margin:5px 0; color:#15803d;">
-                <strong>Assigned Kamgar:</strong> ${r.kamgarName} (📞 ${r.kamgarMobile})
-              </p>
-              <button class="btn btn-success" onclick="completeWorkRequest('${r.id}')">Mark Job as Completed</button>
-            ` : `<small class="muted">Waiting for a matching Kamgar to accept...</small>`}
-          </div>
-        `).join('');
-      }
-
-      if (appState.completedJobs.length === 0) {
-        compDiv.innerHTML = `<p class="muted">No completed jobs yet.</p>`;
-      } else {
-        compDiv.innerHTML = appState.completedJobs.map(j => `
-          <div style="border:1px solid #e2e8f0; background:#f8fafc; padding:12px; border-radius:8px; margin-bottom:10px;">
-            <strong>${j.tasks.join(', ')}</strong> <span class="badge">COMPLETED</span>
-            <p class="muted" style="margin:5px 0;">Kamgar: ${j.kamgarName} | Workers: ${j.workers} | Days: ${j.days} | Fee Paid: ₹${j.fee}</p>
-            <small style="color:#dc2626;">🔒 Contact number & chat permanently disabled.</small>
-          </div>
-        `).join('');
-      }
-    }
-  </script>
-  <!-- ==================== PART 4: KAMGAR DASHBOARD & JOB ACCEPTANCE LOGIC ==================== -->
+ <!-- ==================== UPDATED PART 4: KAMGAR DASHBOARD WITH WORK LIST ICON ==================== -->
   <script>
-    // Kamgar Work Area HTML inject kar rahe hain
     document.getElementById('kam-work-area').innerHTML = `
       <!-- My Skills List -->
       <div class="card">
         <h2>My Skills List</h2>
         <p class="muted">Select your skills below. You will <strong>only</strong> receive incoming work requests matching these selected skills.</p>
-        <div class="checkbox-group" id="kam-skills-list">
-          ${AVAILABLE_TASKS.map(skill => `
-            <label>
-              <input type="checkbox" class="kam-skill-cb" value="${skill}" /> ${skill}
-            </label>
-          `).join('')}
+        
+        <!-- Work List Icon Button for Kamgar -->
+        <button type="button" class="work-list-toggle-btn" onclick="toggleWorkDrawer('kam-work-drawer', 'kam-drawer-arrow')">
+          <span>📋 Work List (अपने काम की लिस्ट देखें / चुनें)</span>
+          <span id="kam-drawer-arrow">▼ खोलें</span>
+        </button>
+
+        <!-- Hidden Work List Drawer for Kamgar -->
+        <div id="kam-work-drawer" class="work-drawer">
+          ${buildCategorizedCheckboxes('kam-skill-cb', 'onKamgarSkillChange')}
         </div>
+
+        <!-- Selected Skills Chips -->
+        <div id="kam-selected-chips" class="selected-chips">
+          <span class="muted">अभी कोई स्किल नहीं चुनी गई है (ऊपर Work List आइकन दबाएं)</span>
+        </div>
+
         <button class="btn" onclick="saveKamgarSkills()">Save My Skills</button>
         <p id="kam-skills-status" class="muted" style="margin-top:8px;"></p>
       </div>
@@ -539,9 +561,7 @@
       <!-- Active Accepted Job -->
       <div class="card">
         <h2>Active Accepted Job</h2>
-        <div id="kam-active-job">
-          <p class="muted">No active accepted job right now.</p>
-        </div>
+        <div id="kam-active-job"><p class="muted">No active accepted job right now.</p></div>
       </div>
 
       <!-- Incoming Work Requests -->
@@ -550,40 +570,47 @@
           <h2 style="margin:0;">Incoming Work Requests</h2>
           <button class="btn" onclick="renderKamgarRequests()">Refresh Requests</button>
         </div>
-        <div id="kam-incoming-requests">
-          <p class="muted">Save your skills above to see matching work requests.</p>
-        </div>
+        <div id="kam-incoming-requests"><p class="muted">Save your skills above to see matching work requests.</p></div>
       </div>
 
       <!-- Wallet Transactions -->
       <div class="card">
         <h2>Wallet Transactions</h2>
-        <div id="kam-txns-list">
-          <p class="muted">No transactions yet.</p>
-        </div>
+        <div id="kam-txns-list"><p class="muted">No transactions yet.</p></div>
       </div>
     `;
 
-    // Save Kamgar Skills
+    function onKamgarSkillChange() {
+      const checked = Array.from(document.querySelectorAll('.kam-skill-cb:checked')).map(cb => cb.value);
+      const chipBox = document.getElementById('kam-selected-chips');
+      if (checked.length === 0) {
+        chipBox.innerHTML = `<span class="muted">अभी कोई स्किल नहीं चुनी गई है (ऊपर Work List आइकन दबाएं)</span>`;
+      } else {
+        chipBox.innerHTML = checked.map(t => `<span class="chip">✓ ${t}</span>`).join('');
+      }
+    }
+
     function saveKamgarSkills() {
       const selected = Array.from(document.querySelectorAll('.kam-skill-cb:checked')).map(cb => cb.value);
       if (selected.length === 0) {
-        alert("Kripya kam se kam ek skill select karein.");
+        alert("Kripya 'Work List' par click karke kam se kam ek skill select karein.");
         return;
       }
       appState.kam.skills = selected;
+      // Save karne ke baad list ko wapas chhupa dein
+      document.getElementById('kam-work-drawer').classList.remove('open');
+      document.getElementById('kam-drawer-arrow').innerText = '▼ खोलें';
+
       document.getElementById('kam-skills-status').innerHTML =
-        `<b style="color:green;">✓ Saved Skills:</b> ${selected.join(', ')}`;
+        `<b style="color:green;">✓ Saved Skills (${selected.length}):</b> अब आपको इन्हीं कामों की रिक्वेस्ट दिखेंगी।`;
       renderKamgarRequests();
     }
 
-    // Render Active Job & Matching Incoming Requests
     function renderKamgarRequests() {
       const activeDiv = document.getElementById('kam-active-job');
       const incomingDiv = document.getElementById('kam-incoming-requests');
       const kamMobile = document.getElementById('kam-mobile')?.value.trim();
 
-      // 1. Active Accepted Job dikhayein
       const myActiveJob = appState.requests.find(
         r => r.status === 'ACCEPTED' && r.kamgarMobile === kamMobile
       );
@@ -603,7 +630,6 @@
         `;
       }
 
-      // 2. Incoming Work Requests filter karein (sirf matching skills)
       if (appState.kam.skills.length === 0) {
         incomingDiv.innerHTML = `<p class="muted">Please select and save your skills above to receive matching requests.</p>`;
         return;
@@ -633,12 +659,10 @@
       `).join('');
     }
 
-    // Kamgar accepts request -> Employer ke wallet se fee turant deduct hogi
     function acceptWorkRequest(reqId) {
       const kamName = document.getElementById('kam-name').value.trim();
       const kamMobile = document.getElementById('kam-mobile').value.trim();
 
-      // Check agar Kamgar ka pehle se koi active job chal raha hai
       const alreadyActive = appState.requests.some(
         r => r.status === 'ACCEPTED' && r.kamgarMobile === kamMobile
       );
@@ -654,7 +678,6 @@
         return;
       }
 
-      // Employer wallet balance check aur deduction
       if (appState.emp.wallet < req.fee) {
         alert("Work Provider ke wallet mein abhi paryapt balance nahi hai.");
         return;
@@ -668,7 +691,6 @@
         time: new Date().toLocaleTimeString()
       });
 
-      // Request status update karein
       req.status = 'ACCEPTED';
       req.kamgarName = kamName;
       req.kamgarMobile = kamMobile;
@@ -680,6 +702,7 @@
       alert(`Badhai ho! Aapne job accept kar li hai. Employer ke wallet se ₹${req.fee} deduct ho gaye hain.`);
     }
   </script>
+
 
 </body>
 </html>
